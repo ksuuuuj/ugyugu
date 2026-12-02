@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  /* Настройка внешнего вида виджета */
+  body {
+    margin: 0;
+    padding: 14px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: #1e1e2e; /* Темный фон (можно поменять на #ffffff для светлого) */
+    color: #DCAE96;           /* Цвет текста */
+  }
+  h2 {
+    margin: 0 0 10px 0;
+    font-size: 16px;
+    color: #FFFFFF;           /* Цвет заголовка */
+  }
+  .item {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid #313244;
+    font-size: 14px;
+  }
+  .item:last-child { border-bottom: none; }
+  .time { color: #a6adc8; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<h2 id="day-title">Расписание</h2>
+<div id="list"></div>
+
+<script>
+  // ВАШЕ РАСПИСАНИЕ (вписывайте сюда)
+  const schedule = {
+    1: [ // Понедельник
+      { time: "15:05-16:35", name: "Prompt-Engineering для ИИ" },
+      { time: "16:50-18:20", name: "Английский язык" }
+      { time: "18:30-20:00", name: "ООП на С#" }
+    ],
+    2: [ // Вторник
+      { time: "15:05-16:35", name: "Основы Linux" },
+      { time: "16:50-18:20", name: "Основы HTML/CSS" }
+      { time: "18:30-20:00", name: "ООП на С#" }
+    ],
+    3: [ // Среда
+      { time: "9:40-11:10", name: "Основы анализа и проектирования баз данных" },
+      { time: "11:25-12:55", name: "Основы анализа и проектирования баз данных" }
+      { time: "13:20-14:50", name: "Математическая логика и теория алгоритмов" },
+      { time: "15:05-16:35", name: "Элементы высшей математики" }
+    ],
+    4: [ // Четверг
+      { time: "9:40-11:10", name: "Физическая культура" },
+      { time: "11:25-12:55", name: "Дискретная математика" }
+      { time: "13:20-14:50", name: "Английский язык" },
+      { time: "15:05-16:35", name: "Английский язык" }
+    ],
+    5: [ // Пятница
+      { time: "15:05-16:35", name: "Введение в управление проектами" },
+      { time: "16:50-18:20", name: "XML технологии" }
+    ],
+    6: [], // Суббота
+    0: []  // Воскресенье
+  };
+
+  const days = ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"];
+  const today = new Date().getDay();
+
+  document.getElementById("day-title").innerText = days[today];
+  const listEl = document.getElementById("list");
+  const todayList = schedule[today] || [];
+
+  if (todayList.length === 0) {
+    listEl.innerHTML = "<div class='item'>Сегодня ебланииим</div>";
+  } else {
+    todayList.forEach(item => {
+      listEl.innerHTML += <div class="item"><span class="time">${item.time}</span><span>${item.name}</span></div>;
+    });
+  }
+</script>
+
+</body>
+</html>
