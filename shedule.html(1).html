@@ -19,10 +19,12 @@
   .item {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     gap: 12px;
-    padding: 6px 0;
+    padding: 8px 6px;
     border-bottom: 1px solid #313244;
     font-size: 14px;
+    border-radius: 8px;
   }
   .item:last-child { border-bottom: none; }
   .time { 
@@ -32,6 +34,24 @@
   }
   .name {
     text-align: right;
+  }
+
+  /* Стиль для ТЕКУЩЕЙ пары */
+  .item.active {
+    background-color: #313244;
+    border-left: 4px solid #DCAE96;
+    border-bottom: none;
+    padding-left: 10px;
+  }
+  .item.active .time,
+  .item.active .name {
+    color: #FFFFFF;
+    font-weight: bold;
+  }
+
+  /* Стиль для ПРОШЕДШИХ пар (чуть прозрачнее) */
+  .item.past {
+    opacity: 0.45;
   }
 </style>
 </head>
@@ -72,20 +92,51 @@
     0: []  // Воскресенье
   };
 
-  const days = ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"];
-  const today = new Date().getDay();
+  // Функция перевода времени "15:05" в минуты с начала дня
+  function toMinutes(timeStr) {
+    const parts = timeStr.trim().split(":");
+    return parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+  }
 
-  document.getElementById("day-title").innerText = days[today];
-  const listEl = document.getElementById("list");
-  const todayList = schedule[today] || [];
+  function renderSchedule() {
+    const days = ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"];
+    const now = new Date();
+    const today = now.getDay();
+    const currentMinutes = now.getHours() * 60 + now.getMinutes();
 
-  if (todayList.length === 0) {
-    listEl.innerHTML = "<div class='item'>Сегодня ебланииим</div>";
-  } else {
+    document.getElementById("day-title").innerText = days[today];
+    const listEl = document.getElementById("list");
+    listEl.innerHTML = "";
+    const todayList = schedule[today] || [];
+
+    if (todayList.length === 0) {
+      listEl.innerHTML = '<div class="item">Сегодня ебланииим</div>';
+      return;
+    }
+
     todayList.forEach(item => {
-      listEl.innerHTML += '<div class="item"><span class="time">' + item.time + '</span><span class="name">' + item.name + '</span></div>';
+      const times = item.time.split("-");
+      const startMin = toMinutes(times[0]);
+      const endMin = toMinutes(times[1]);
+
+      let statusClass = "";
+      if (currentMinutes >= startMin && currentMinutes <= endMin) {
+        statusClass = " active";
+      } else if (currentMinutes > endMin) {
+        statusClass = " past";
+      }
+
+      listEl.innerHTML += 
+        '<div class="item' + statusClass + '">' +
+          '<span class="time">' + item.time + '</span>' +
+          '<span class="name">' + item.name + '</span>' +
+        '</div>';
     });
   }
+
+  renderSchedule();
+  // Автоматическая перепроверка времени каждую минуту
+  setInterval(renderSchedule, 60000);
 </script>
 
 </body>
